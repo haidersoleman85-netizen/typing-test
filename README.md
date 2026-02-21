@@ -1,0 +1,3 @@
+This typing test website is a modern and interactive platform designed to help users improve their typing speed and accuracy in a simple and effective way. It provides real-time feedback, calculates words per minute (WPM), measures accuracy, and tracks performance over different time durations. Users can select test lengths, enable strict mode for advanced practice, and even compare their scores using a built-in leaderboard.
+
+The platform is built using clean and lightweight web technologies, ensuring fast performance and smooth user experience across desktop and mobile devices. It is designed to be beginner-friendly while still offering useful features for advanced typists who want to challenge themselves.
