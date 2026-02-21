@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Typing Test</title>
+
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#111a2e;
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.12);
+      --text:#eaf0ff;
+      --muted: rgba(234,240,255,.72);
+      --accent:#7c9cff;
+      --accent2:#9b7cff;
+      --good:#32d583;
+      --bad:#ff5a6b;
+      --warn:#ffd166;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(124,156,255,.35), transparent 60%),
+        radial-gradient(900px 500px at 85% 25%, rgba(155,124,255,.28), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      padding: 26px 18px;
+    }
+
+    .wrap{ max-width: 980px; margin: 0 auto; }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 30px rgba(124,156,255,.25);
+    }
+    h1{ margin:0; font-size: 20px; letter-spacing:.2px; }
+    .subtitle{ font-size: 12px; color: var(--muted); margin-top:2px; }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+
+    .cardHead{
+      padding: 14px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 10px;
+    }
+    .pill{
+      background: var(--card2);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-weight: 650;
+      font-size: 13px;
+      display:flex; gap:8px; align-items:center;
+    }
+    .pill span.value{
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .controls{
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    select, input[type="text"]{
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      outline:none;
+    }
+    select:focus, input[type="text"]:focus{
+      border-color: rgba(124,156,255,.7);
+      box-shadow: 0 0 0 3px rgba(124,156,255,.18);
+    }
+
+    .toggle{
+      display:flex; align-items:center; gap:8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn{
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 750;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.22); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+
+    .btnPrimary{
+      border: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 12px 30px rgba(124,156,255,.22);
+    }
+    .btnDanger{
+      background: rgba(255,90,107,.12);
+      border-color: rgba(255,90,107,.35);
+    }
+
+    .content{ padding: 16px; }
+
+    .progressWrap{
+      margin: 12px 0 10px;
+      height: 10px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow:hidden;
+    }
+    .progress{
+      height:100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .25s linear;
+    }
+
+    .text{
+      padding: 14px 14px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.14);
+      border: 1px solid var(--border);
+      line-height: 1.8;
+      font-size: 18px;
+    }
+    .text span.correct{ color: var(--good); }
+    .text span.wrong{ color: var(--bad); text-decoration: underline; }
+    .text span.active{
+      background: rgba(255,209,102,.22);
+      border-radius: 6px;
+      padding: 1px 2px;
+      outline: 1px solid rgba(255,209,102,.35);
+    }
+
+    textarea{
+      width:100%;
+      margin-top: 12px;
+      height: 110px;
+      padding: 12px;
+      font-size: 16px;
+      color: var(--text);
+      background: rgba(0,0,0,.18);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      outline:none;
+    }
+    textarea:focus{
+      border-color: rgba(124,156,255,.7);
+      box-shadow: 0 0 0 3px rgba(124,156,255,.18);
+    }
+
+    .singleline{
+      height: 54px !important;
+      resize:none !important;
+      white-space:nowrap;
+      overflow-x:auto;
+      overflow-y:hidden;
+    }
+
+    .muted{ color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .tiny{ font-size: 12px; color: var(--muted); }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    @media (max-width: 850px){ .grid2{ grid-template-columns: 1fr; } }
+
+    .panel{
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .panel h2{ margin: 0 0 8px; font-size: 15px; }
+    table{ width:100%; border-collapse:collapse; font-size:13px; color: var(--text); }
+    th, td{ padding: 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    th{ color: rgba(234,240,255,.9); text-align:left; }
+
+    /* Results modal */
+    .modalBackdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center; justify-content:center;
+      padding: 18px;
+    }
+    .modal{
+      width:min(520px, 100%);
+      background: rgba(15,22,40,.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .modalTop{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .modal h3{ margin:0; font-size: 16px; }
+    .kv{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .kv .box{
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .kv .label{ font-size:12px; color: var(--muted); }
+    .kv .num{ font-size:22px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Typing Test</h1>
+          <div class="subtitle">Practice • Track • Improve</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardHead">
+        <div class="stats">
+          <div class="pill">Time: <span class="value" id="time">60</span>s</div>
+          <div class="pill">WPM: <span class="value" id="wpm">0</span></div>
+          <div class="pill">Accuracy: <span class="value" id="acc">100</span>%</div>
+          <div class="pill">Chars: <span class="value" id="chars">0</span></div>
+          <div class="pill">Best WPM: <span class="value" id="best">0</span></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="duration">
+          <option value="15">15s</option>
+          <option value="30">30s</option>
+          <option value="60" selected>60s</option>
+          <option value="120">120s</option>
+        </select>
+
+        <button class="btn" id="newText">New text</button>
+        <button class="btn btnPrimary" id="restart">Restart</button>
+
+        <label class="toggle" title="Strict mode prevents typing wrong characters (like many typing sites).">
+          <input id="strict" type="checkbox" />
+          Strict mode
+        </label>
+
+        <label class="toggle" title="Single-line input is easier on phones (less scrolling).">
+          <input id="singleLine" type="checkbox" />
+          Mobile single-line input
+        </label>
+
+        <input id="player" type="text" placeholder="Name (for leaderboard)" maxlength="18" style="min-width:220px;" />
+        <button class="btn btnDanger" id="clearScores" title="Deletes saved leaderboard">Clear leaderboard</button>
+      </div>
+
+      <div class="content">
+        <div class="progressWrap" aria-label="Time progress">
+          <div id="progress" class="progress"></div>
+        </div>
+
+        <div id="quote" class="text" aria-label="Text to type"></div>
+        <textarea id="input" placeholder="Start typing here..." spellcheck="false"></textarea>
+
+        <div class="muted" id="status">
+          Tip: Timer starts when you type the first character. Text comes from an online API (with offline fallback).
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h2>Leaderboard (saved on this device)</h2>
+            <div class="tiny">Top 10 scores. Stored with localStorage.</div>
+            <div id="boardWrap" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="panel">
+            <h2>How scoring works</h2>
+            <ul style="margin:8px 0 0; padding-left:18px;">
+              <li><b>WPM</b> = (typed characters ÷ 5) ÷ minutes</li>
+              <li><b>Accuracy</b> = correct ÷ (correct + wrong)</li>
+              <li>Leaderboard saves your score when the test ends.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Modal -->
+  <div id="modalBackdrop" class="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Results">
+      <div class="modalTop">
+        <h3>Results</h3>
+        <button class="btn" id="closeModal">Close</button>
+      </div>
+
+      <div class="kv">
+        <div class="box"><div class="label">WPM</div><div class="num" id="mWpm">0</div></div>
+        <div class="box"><div class="label">Accuracy</div><div class="num" id="mAcc">0%</div></div>
+        <div class="box"><div class="label">Characters</div><div class="num" id="mChars">0</div></div>
+        <div class="box"><div class="label">Time</div><div class="num" id="mTime">0s</div></div>
+      </div>
+
+      <div class="muted" style="margin-top:10px;">Your score is saved to the leaderboard.</div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Text Sources ----------
+    const FALLBACK_TEXTS = [
+      "Typing fast is useful, but typing accurately is even more important.",
+      "Small daily practice can improve speed, focus, and confidence over time.",
+      "A good typing test measures words per minute and accuracy together.",
+      "Engineers and students type a lot, so improving typing helps productivity.",
+      "Learning happens one step at a time. Practice today, improve tomorrow.",
+      "Clear communication starts with clear writing, and writing starts with typing."
+    ];
+
+    const QUOTE_API = "https://api.quotable.io/random?minLength=70&maxLength=140";
+
+    // ---------- DOM ----------
+    const quoteEl = document.getElementById("quote");
+    const inputEl = document.getElementById("input");
+    const timeEl = document.getElementById("time");
+    const wpmEl = document.getElementById("wpm");
+    const accEl = document.getElementById("acc");
+    const charsEl = document.getElementById("chars");
+    const bestEl = document.getElementById("best");
+    const statusEl = document.getElementById("status");
+
+    const restartBtn = document.getElementById("restart");
+    const newTextBtn = document.getElementById("newText");
+    const durationSel = document.getElementById("duration");
+    const strictChk = document.getElementById("strict");
+    const singleLineChk = document.getElementById("singleLine");
+    const playerEl = document.getElementById("player");
+    const clearScoresBtn = document.getElementById("clearScores");
+    const boardWrap = document.getElementById("boardWrap");
+
+    const progressEl = document.getElementById("progress");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModal");
+    const mWpm = document.getElementById("mWpm");
+    const mAcc = document.getElementById("mAcc");
+    const mChars = document.getElementById("mChars");
+    const mTime = document.getElementById("mTime");
+
+    // ---------- State ----------
+    let target = "";
+    let started = false;
+    let startTime = 0;
+    let timer = null;
+    let remaining = 60;
+    let lastValue = ""; // strict mode helper
+
+    // ---------- Modal ----------
+    function openModal({wpm, acc, chars, seconds}) {
+      mWpm.textContent = String(wpm);
+      mAcc.textContent = String(acc) + "%";
+      mChars.textContent = String(chars);
+      mTime.textContent = String(seconds) + "s";
+      modalBackdrop.style.display = "flex";
+    }
+    function closeModal() { modalBackdrop.style.display = "none"; }
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+    // ---------- Leaderboard ----------
+    const LS_KEY = "typing_test_leaderboard_v1";
+
+    function loadScores() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+
+    function saveScores(scores) {
+      localStorage.setItem(LS_KEY, JSON.stringify(scores));
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function addScore({ name, wpm, acc, chars, seconds, dateISO }) {
+      const scores = loadScores();
+      scores.push({ name, wpm, acc, chars, seconds, dateISO });
+      scores.sort((a,b) => b.wpm - a.wpm || b.acc - a.acc);
+      const top10 = scores.slice(0, 10);
+      saveScores(top10);
+      renderBoard();
+      renderBest();
+    }
+
+    function renderBoard() {
+      const scores = loadScores();
+      if (!scores.length) {
+        boardWrap.innerHTML = "<div class='tiny'>No scores yet. Finish a test to save one.</div>";
+        return;
+      }
+      const rows = scores.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(s.name || "Anonymous")}</td>
+          <td>${s.wpm}</td>
+          <td>${s.acc}%</td>
+          <td>${s.seconds}s</td>
+          <td>${new Date(s.dateISO).toLocaleDateString()}</td>
+        </tr>
+      `).join("");
+
+      boardWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>#</th><th>Name</th><th>WPM</th><th>Acc</th><th>Time</th><th>Date</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderBest() {
+      const scores = loadScores();
+      bestEl.textContent = String(scores.length ? scores[0].wpm : 0);
+    }
+
+    function clearScores() {
+      localStorage.removeItem(LS_KEY);
+      renderBoard();
+      renderBest();
+    }
+
+    // ---------- Text ----------
+    async function fetchText() {
+      statusEl.textContent = "Loading a new text...";
+      try {
+        const res = await fetch(QUOTE_API, { cache: "no-store" });
+        if (!res.ok) throw new Error("API not ok");
+        const data = await res.json();
+        const content = (data && data.content) ? data.content.trim() : "";
+        if (!content) throw new Error("Empty quote");
+        statusEl.textContent = "Text loaded from API. Start typing!";
+        return content;
+      } catch {
+        statusEl.textContent = "API unavailable. Using offline text. Start typing!";
+        return FALLBACK_TEXTS[Math.floor(Math.random() * FALLBACK_TEXTS.length)];
+      }
+    }
+
+    function renderTarget(typed) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < target.length; i++) {
+        const span = document.createElement("span");
+        const tChar = target[i];
+        const uChar = typed[i];
+
+        if (uChar == null) {
+          if (i === typed.length) span.classList.add("active");
+          span.textContent = tChar;
+        } else if (uChar === tChar) {
+          span.classList.add("correct");
+          span.textContent = tChar;
+        } else {
+          span.classList.add("wrong");
+          span.textContent = tChar;
+        }
+        frag.appendChild(span);
+      }
+      quoteEl.innerHTML = "";
+      quoteEl.appendChild(frag);
+    }
+
+    function getDurationSeconds() {
+      const v = parseInt(durationSel.value, 10);
+      return Number.isFinite(v) ? v : 60;
+    }
+
+    // ---------- Stats ----------
+    function calcStats() {
+      const typed = inputEl.value;
+      const elapsedMin = Math.max((Date.now() - startTime) / 60000, 1/60000);
+
+      let correct = 0;
+      let wrong = 0;
+
+      for (let i = 0; i < typed.length; i++) {
+        if (typed[i] === target[i]) correct++;
+        else wrong++;
+      }
+
+      const total = correct + wrong;
+      const acc = total === 0 ? 100 : Math.round((correct / total) * 100);
+      const wpm = Math.max(0, Math.round(((typed.length / 5) / elapsedMin)));
+
+      wpmEl.textContent = String(wpm);
+      accEl.textContent = String(acc);
+      charsEl.textContent = String(typed.length);
+
+      return { wpm, acc, chars: typed.length };
+    }
+
+    // ---------- Timer ----------
+    function tick() {
+      remaining--;
+      timeEl.textContent = String(remaining);
+
+      const total = getDurationSeconds();
+      const pct = Math.max(0, (remaining / total) * 100);
+      progressEl.style.width = pct + "%";
+
+      calcStats();
+
+      if (remaining <= 0) endTest("Time is up. Test ended.");
+    }
+
+    function startTest() {
+      started = true;
+      startTime = Date.now();
+      remaining = getDurationSeconds();
+      timeEl.textContent = String(remaining);
+      progressEl.style.width = "100%";
+      timer = setInterval(tick, 1000);
+    }
+
+    function endTest(message) {
+      clearInterval(timer);
+      timer = null;
+      started = false;
+      inputEl.disabled = true;
+
+      const stats = calcStats();
+      openModal({ wpm: stats.wpm, acc: stats.acc, chars: stats.chars, seconds: getDurationSeconds() });
+
+      const name = playerEl.value.trim() || "Anonymous";
+      addScore({
+        name,
+        wpm: stats.wpm,
+        acc: stats.acc,
+        chars: stats.chars,
+        seconds: getDurationSeconds(),
+        dateISO: new Date().toISOString()
+      });
+
+      statusEl.textContent = message + " Score saved to leaderboard.";
+    }
+
+    // ---------- Reset / New text ----------
+    async function setNewText() {
+      target = await fetchText();
+      renderTarget("");
+    }
+
+    async function resetTest({ keepText }) {
+      clearInterval(timer);
+      timer = null;
+      started = false;
+
+      remaining = getDurationSeconds();
+      timeEl.textContent = String(remaining);
+      progressEl.style.width = "100%";
+
+      inputEl.value = "";
+      lastValue = "";
+      inputEl.disabled = false;
+
+      wpmEl.textContent = "0";
+      accEl.textContent = "100";
+      charsEl.textContent = "0";
+
+      if (!keepText) await setNewText();
+      else renderTarget("");
+
+      inputEl.focus();
+      statusEl.textContent = "Ready. Timer starts when you type.";
+    }
+
+    // ---------- Strict mode ----------
+    function enforceStrict(typed) {
+      if (target.startsWith(typed)) {
+        lastValue = typed;
+        return typed;
+      }
+      inputEl.value = lastValue;
+      return lastValue;
+    }
+
+    // ---------- Events ----------
+    inputEl.addEventListener("input", () => {
+      if (strictChk.checked) {
+        const fixed = enforceStrict(inputEl.value);
+        renderTarget(fixed);
+      } else {
+        lastValue = inputEl.value;
+        renderTarget(inputEl.value);
+      }
+
+      if (!started && inputEl.value.length > 0) startTest();
+
+      calcStats();
+
+      if (inputEl.value === target) endTest("Completed! Test ended early.");
+    });
+
+    restartBtn.addEventListener("click", () => resetTest({ keepText: true }));
+    newTextBtn.addEventListener("click", () => resetTest({ keepText: false }));
+
+    durationSel.addEventListener("change", () => {
+      resetTest({ keepText: true });
+    });
+
+    singleLineChk.addEventListener("change", () => {
+      inputEl.classList.toggle("singleline", singleLineChk.checked);
+      inputEl.focus();
+    });
+
+    clearScoresBtn.addEventListener("click", () => {
+      clearScores();
+      statusEl.textContent = "Leaderboard cleared.";
+    });
+
+    // ---------- Init ----------
+    (async function init() {
+      renderBoard();
+      renderBest();
+      await setNewText();
+      await resetTest({ keepText: true });
+    })();
+  </script>
+</body>
+</html>
