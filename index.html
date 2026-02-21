@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Typing Test</title>
+  <style>
+    :root { font-family: system-ui, Arial, sans-serif; }
+    body { margin: 0; padding: 24px; background: #f6f7fb; }
+    .card { max-width: 980px; margin: 0 auto; background: white; padding: 18px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .pill { background: #eef2ff; padding: 8px 12px; border-radius: 999px; font-weight: 600; }
+    .controls { margin-top: 10px; display:flex; gap: 10px; flex-wrap: wrap; align-items:center; }
+    select, input[type="text"] {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #d7d7de; font-size: 14px;
+    }
+    label { display:flex; gap:8px; align-items:center; padding: 8px 10px; border-radius: 10px; border: 1px solid #e9e9ee; background:#fafafa; }
+    .text { margin-top: 14px; padding: 14px; border-radius: 10px; background: #fafafa; border: 1px solid #e9e9ee; line-height: 1.7; font-size: 18px; }
+    .text span.correct { color: #0a7b34; }
+    .text span.wrong { color: #b00020; text-decoration: underline; }
+    .text span.active { background: #fff3bf; border-radius: 4px; padding: 1px 0; }
+
+    textarea {
+      width: 100%; margin-top: 12px; height: 110px; resize: vertical;
+      padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid #d7d7de;
+      outline: none;
+    }
+    textarea:focus { border-color: #6b8cff; box-shadow: 0 0 0 3px rgba(107,140,255,.18); }
+
+    /* Mobile single-line mode (input) */
+    .singleline {
+      height: 54px !important;
+      resize: none !important;
+      white-space: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    button { border: 0; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; }
+    .primary { background: #2f5cff; color: white; }
+    .secondary { background: #efefef; }
+    .danger { background: #ffe3e3; }
+    .muted { color: #666; font-size: 13px; margin-top: 10px; }
+
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    @media (max-width: 800px){ .grid2 { grid-template-columns: 1fr; } }
+
+    .panel { border: 1px solid #e9e9ee; background: #fafafa; border-radius: 12px; padding: 12px; }
+    .panel h2 { font-size: 16px; margin: 0 0 8px; }
+
+    table { width:100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align:left; padding: 8px; border-bottom: 1px solid #e9e9ee; }
+    th { font-weight: 800; }
+
+    .tiny { font-size: 12px; color:#666; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Typing Test</h1>
+
+    <div class="row">
+      <div class="pill">Time: <span id="time">60</span>s</div>
+      <div class="pill">WPM: <span id="wpm">0</span></div>
+      <div class="pill">Accuracy: <span id="acc">100</span>%</div>
+      <div class="pill">Chars: <span id="chars">0</span></div>
+      <div class="pill">Best WPM: <span id="best">0</span></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <select id="duration">
+        <option value="15">15s</option>
+        <option value="30">30s</option>
+        <option value="60" selected>60s</option>
+        <option value="120">120s</option>
+      </select>
+
+      <button class="secondary" id="newText">New text</button>
+      <button class="primary" id="restart">Restart</button>
+
+      <label title="Strict mode prevents typing wrong characters (like many typing sites).">
+        <input id="strict" type="checkbox" />
+        Strict mode
+      </label>
+
+      <label title="Single-line input is easier on phones (less scrolling).">
+        <input id="singleLine" type="checkbox" />
+        Mobile single-line input
+      </label>
+
+      <input id="player" type="text" placeholder="Name (for leaderboard)" maxlength="18" style="min-width:220px;" />
+      <button class="danger" id="clearScores" title="Deletes saved leaderboard">Clear leaderboard</button>
+    </div>
+
+    <div id="quote" class="text" aria-label="Text to type"></div>
+    <textarea id="input" placeholder="Start typing here..." spellcheck="false"></textarea>
+
+    <div class="muted" id="status">
+      Tip: Timer starts when you type the first character. Text comes from an online API (with offline fallback).
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Leaderboard (saved on this device)</h2>
+        <div class="tiny">Top 10 scores. Stored with localStorage.</div>
+        <div id="boardWrap" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>How scoring works</h2>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><b>WPM</b> = (typed characters ÷ 5) ÷ minutes</li>
+          <li><b>Accuracy</b> = correct ÷ (correct + wrong)</li>
+          <li>Leaderboard saves your score when the test ends.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Text Sources ----------
+    const FALLBACK_TEXTS = [
+      "Typing fast is useful, but typing accurately is even more important.",
+      "Small daily practice can improve speed, focus, and confidence over time.",
+      "A good typing test measures words per minute and accuracy together.",
+      "Engineers and students type a lot, so improving typing helps productivity.",
+      "Learning happens one step at a time. Practice today, improve tomorrow.",
+      "Clear communication starts with clear writing, and writing starts with typing."
+    ];
+
+    // Random quote API (no key needed). If it fails, we use fallback text.
+    // (We avoid CORS issues by using a common public endpoint.)
+    const QUOTE_API = "https://api.quotable.io/random?minLength=70&maxLength=140";
+
+    // ---------- DOM ----------
+    const quoteEl = document.getElementById("quote");
+    const inputEl = document.getElementById("input");
+    const timeEl = document.getElementById("time");
+    const wpmEl = document.getElementById("wpm");
+    const accEl = document.getElementById("acc");
+    const charsEl = document.getElementById("chars");
+    const bestEl = document.getElementById("best");
+    const statusEl = document.getElementById("status");
+
+    const restartBtn = document.getElementById("restart");
+    const newTextBtn = document.getElementById("newText");
+    const durationSel = document.getElementById("duration");
+    const strictChk = document.getElementById("strict");
+    const singleLineChk = document.getElementById("singleLine");
+    const playerEl = document.getElementById("player");
+    const clearScoresBtn = document.getElementById("clearScores");
+    const boardWrap = document.getElementById("boardWrap");
+
+    // ---------- State ----------
+    let target = "";
+    let started = false;
+    let startTime = 0;
+    let timer = null;
+    let remaining = 60;
+
+    // For strict mode: keep last valid value
+    let lastValue = "";
+
+    // ---------- Leaderboard ----------
+    const LS_KEY = "typing_test_leaderboard_v1";
+
+    function loadScores() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+
+    function saveScores(scores) {
+      localStorage.setItem(LS_KEY, JSON.stringify(scores));
+    }
+
+    function addScore({ name, wpm, acc, chars, seconds, dateISO }) {
+      const scores = loadScores();
+      scores.push({ name, wpm, acc, chars, seconds, dateISO });
+      scores.sort((a,b) => b.wpm - a.wpm || b.acc - a.acc);
+      const top10 = scores.slice(0, 10);
+      saveScores(top10);
+      renderBoard();
+      renderBest();
+    }
+
+    function renderBoard() {
+      const scores = loadScores();
+      if (!scores.length) {
+        boardWrap.innerHTML = "<div class='tiny'>No scores yet. Finish a test to save one.</div>";
+        return;
+      }
+      const rows = scores.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(s.name || "Anonymous")}</td>
+          <td>${s.wpm}</td>
+          <td>${s.acc}%</td>
+          <td>${s.seconds}s</td>
+          <td>${new Date(s.dateISO).toLocaleDateString()}</td>
+        </tr>
+      `).join("");
+
+      boardWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>#</th><th>Name</th><th>WPM</th><th>Acc</th><th>Time</th><th>Date</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderBest() {
+      const scores = loadScores();
+      const best = scores.length ? scores[0].wpm : 0;
+      bestEl.textContent = String(best);
+    }
+
+    function clearScores() {
+      localStorage.removeItem(LS_KEY);
+      renderBoard();
+      renderBest();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    // ---------- Text / Rendering ----------
+    async function fetchText() {
+      statusEl.textContent = "Loading a new text...";
+      try {
+        const res = await fetch(QUOTE_API, { cache: "no-store" });
+        if (!res.ok) throw new Error("API not ok");
+        const data = await res.json();
+        const content = (data && data.content) ? data.content.trim() : "";
+        if (!content) throw new Error("Empty quote");
+        statusEl.textContent = "Text loaded from API. Start typing!";
+        return content;
+      } catch {
+        statusEl.textContent = "API unavailable. Using offline text. Start typing!";
+        return FALLBACK_TEXTS[Math.floor(Math.random() * FALLBACK_TEXTS.length)];
+      }
+    }
+
+    function renderTarget(typed) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < target.length; i++) {
+        const span = document.createElement("span");
+        const tChar = target[i];
+        const uChar = typed[i];
+
+        if (uChar == null) {
+          if (i === typed.length) span.classList.add("active");
+          span.textContent = tChar;
+        } else if (uChar === tChar) {
+          span.classList.add("correct");
+          span.textContent = tChar;
+        } else {
+          span.classList.add("wrong");
+          span.textContent = tChar;
+        }
+        frag.appendChild(span);
+      }
+      quoteEl.innerHTML = "";
+      quoteEl.appendChild(frag);
+    }
+
+    function getDurationSeconds() {
+      const v = parseInt(durationSel.value, 10);
+      return Number.isFinite(v) ? v : 60;
+    }
+
+    // ---------- Stats ----------
+    function calcStats() {
+      const typed = inputEl.value;
+      const elapsedMin = Math.max((Date.now() - startTime) / 60000, 1/60000);
+
+      let correct = 0;
+      let wrong = 0;
+
+      for (let i = 0; i < typed.length; i++) {
+        if (typed[i] === target[i]) correct++;
+        else wrong++;
+      }
+
+      const total = correct + wrong;
+      const acc = total === 0 ? 100 : Math.round((correct / total) * 100);
+      const wpm = Math.max(0, Math.round(((typed.length / 5) / elapsedMin)));
+
+      wpmEl.textContent = String(wpm);
+      accEl.textContent = String(acc);
+      charsEl.textContent = String(typed.length);
+
+      return { wpm, acc, chars: typed.length };
+    }
+
+    // ---------- Timer ----------
+    function tick() {
+      remaining--;
+      timeEl.textContent = String(remaining);
+      calcStats();
+      if (remaining <= 0) endTest("Time is up. Test ended.");
+    }
+
+    function startTest() {
+      started = true;
+      startTime = Date.now();
+      remaining = getDurationSeconds();
+      timeEl.textContent = String(remaining);
+      timer = setInterval(tick, 1000);
+    }
+
+    function endTest(message) {
+      clearInterval(timer);
+      timer = null;
+      started = false;
+      inputEl.disabled = true;
+
+      const stats = calcStats();
+      const name = playerEl.value.trim() || "Anonymous";
+      addScore({
+        name,
+        wpm: stats.wpm,
+        acc: stats.acc,
+        chars: stats.chars,
+        seconds: getDurationSeconds(),
+        dateISO: new Date().toISOString()
+      });
+
+      statusEl.textContent = message + " Score saved to leaderboard.";
+    }
+
+    // ---------- Reset / New text ----------
+    async function setNewText() {
+      target = await fetchText();
+      renderTarget("");
+    }
+
+    async function resetTest({ keepText }) {
+      clearInterval(timer);
+      timer = null;
+      started = false;
+
+      remaining = getDurationSeconds();
+      timeEl.textContent = String(remaining);
+
+      inputEl.value = "";
+      lastValue = "";
+      inputEl.disabled = false;
+
+      wpmEl.textContent = "0";
+      accEl.textContent = "100";
+      charsEl.textContent = "0";
+
+      if (!keepText) await setNewText();
+      else renderTarget("");
+
+      inputEl.focus();
+      statusEl.textContent = "Ready. Timer starts when you type.";
+    }
+
+    // ---------- Strict mode enforcement ----------
+    function enforceStrict(typed) {
+      // Strict: user can type only if it matches target prefix
+      if (target.startsWith(typed)) {
+        lastValue = typed;
+        return typed;
+      }
+      // reject last character (or invalid paste)
+      inputEl.value = lastValue;
+      return lastValue;
+    }
+
+    // ---------- Events ----------
+    inputEl.addEventListener("input", () => {
+      // Strict mode
+      if (strictChk.checked) {
+        const fixed = enforceStrict(inputEl.value);
+        renderTarget(fixed);
+      } else {
+        lastValue = inputEl.value;
+        renderTarget(inputEl.value);
+      }
+
+      if (!started && inputEl.value.length > 0) startTest();
+
+      calcStats();
+
+      // End early if user completes the text
+      if (inputEl.value === target) endTest("Completed! Test ended early.");
+    });
+
+    restartBtn.addEventListener("click", () => resetTest({ keepText: true }));
+    newTextBtn.addEventListener("click", () => resetTest({ keepText: false }));
+
+    durationSel.addEventListener("change", () => {
+      // If user changes duration mid-test, restart cleanly (simple + predictable)
+      resetTest({ keepText: true });
+    });
+
+    singleLineChk.addEventListener("change", () => {
+      inputEl.classList.toggle("singleline", singleLineChk.checked);
+      inputEl.focus();
+    });
+
+    clearScoresBtn.addEventListener("click", () => {
+      clearScores();
+      statusEl.textContent = "Leaderboard cleared.";
+    });
+
+    // ---------- Init ----------
+    (async function init() {
+      renderBoard();
+      renderBest();
+      await setNewText();
+      await resetTest({ keepText: true });
+    })();
+  </script>
+</body>
+</html>
