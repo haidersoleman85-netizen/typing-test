@@ -274,6 +274,12 @@
           <option value="60" selected>60s</option>
           <option value="120">120s</option>
         </select>
+        <select id="mode">
+  <option value="normal" selected>Normal</option>
+  <option value="easy">Easy Mode</option>
+  <option value="words">Word Mode</option>
+  <option value="strict">Strict Mode</option>
+</select>
 
         <button class="btn" id="newText">New text</button>
         <button class="btn btnPrimary" id="restart">Restart</button>
@@ -666,6 +672,27 @@
       await setNewText();
       await resetTest({ keepText: true });
     })();
+    // --- Step 3: Read time from the homepage link (test.html#t=15 etc.) ---
+window.addEventListener("load", () => {
+  const hash = window.location.hash; // example: #t=15
+
+  if (hash.startsWith("#t=")) {
+    const seconds = parseInt(hash.slice(3), 10);
+
+    if (!Number.isNaN(seconds)) {
+      // only set if that option exists in the dropdown
+      const hasOption = Array.from(durationSel.options).some(o => parseInt(o.value, 10) === seconds);
+
+      if (hasOption) {
+        durationSel.value = String(seconds);
+        resetTest({ keepText: true }); // reset timer to the chosen value
+      } else {
+        // if someone clicks a time you removed (like 120), fallback to current selection
+        console.log("Time option not found in dropdown:", seconds);
+      }
+    }
+  }
+});
   </script>
 </body>
 </html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FAQs — SpeedKeys</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="./index.html"><span class="brand__dot"></span><span class="brand__name">SpeedKeys</span></a>
+      <nav class="nav">
+        <a href="./index.html">Home</a>
+        <a href="./practice.html">Practice</a>
+        <a class="nav__btn" href="./test.html">Start Test</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="faq" id="faq">
+      <h2>FAQs</h2>
+      <div class="accordion">
+        <button class="accBtn" aria-expanded="false">How do I increase my typing speed? <span class="chev">▾</span></button>
+        <div class="accPanel"><p>Practice daily, focus on accuracy first, and keep your hands on the home row.</p></div>
+
+        <button class="accBtn" aria-expanded="false">How fast should I type? <span class="chev">▾</span></button>
+        <div class="accPanel"><p>Many jobs look for 40–60 WPM. 60+ with good accuracy is excellent.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll(".accBtn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const expanded = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!expanded));
+        const panel = btn.nextElementSibling;
+        if (!panel) return;
+        panel.style.display = expanded ? "none" : "block";
+      });
+    });
+  </script>
+</body>
+</html>
